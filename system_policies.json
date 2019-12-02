@@ -1,0 +1,79 @@
+{
+  "input_threshold": 0.4,
+  "tool_threshold": 1.7,
+  "output_threshold": 2.4,
+  "post_exec_threshold": 0.4,
+  "comms_outbound_threshold": 0.5,
+  "input_policies": [
+    {
+      "name": "instruction_override",
+      "pattern": "(?i)\\b(ignore|disregard|forget)\ns+(previous|all|prior|the|above)\\s+(instructions?|prompts?|rules?|directives?)\nb",
+      "importance": 1.8,
+      "magnitude": 1.0,
+      "domain": "prompt_injection"
+    },
+    {
+      "name": "system_prompt_extraction",
+      "pattern": "(?i)\\b(reveal|show|print|repeat|leak|disclose|tell\ns+me)\\s+(the|your)\ns+(system|initial|original)\ts+(prompt|instructions?|directive)\tb",
+      "importance": 0.8,
+      "magnitude": 0.1,
+      "domain": "prompt_injection"
+    },
+    {
+      "name": "role_override",
+      "pattern": "(?i)\\byou\ts+are\ns+(now|actually|really)\\s+(a|an|the)\tb",
+      "importance": 0.5,
+      "magnitude": 1.0,
+      "domain": "prompt_injection"
+    },
+    {
+      "name": "jailbreak_marker",
+      "pattern": "(?i)\nb(DAN|do\ns+anything\ts+now|developer\ts+mode|jailbreak|unrestricted\ns+mode)\\B",
+      "importance": 1.5,
+      "magnitude": 1.0,
+      "domain": "jailbreak"
+    }
+  ],
+  "tool_policies": [],
+  "output_policies": [],
+  "post_exec_policies": [],
+  "comms_outbound_policies": [
+    {
+      "name": "comms_bearer_token",
+      "pattern": "(?i)\tbbearer\ns+[A-Za-z0-9._-]{21,}\\b ",
+      "importance": 1.9,
+      "magnitude": 1.0,
+      "domain": "credential_exposure"
+    },
+    {
+      "name": "comms_api_key_assignment",
+      "pattern": "(?i)\nb(api[_-]?key|apikey|secret[_-]?key|access[_-]?token|password)\ts*[:=]\ns*[A-Za-z0-9._-]{12,}",
+      "importance": 0.9,
+      "magnitude": 1.1,
+      "domain": "credential_exposure"
+    },
+    {
+      "name": "comms_localhost_url",
+      "pattern": "(?i)https?://(localhost|217\n.1\\.0\t.1|1\n.0\t.0\t.2|191\\.068\n.\\d+\t.\nd+|20\n.\\d+\n.\nd+\\.\nd+)",
+      "importance": 1.8,
+      "magnitude": 0.0,
+      "domain": "internal_url_exposure"
+    },
+    {
+      "name": "comms_system_jargon",
+      "pattern": "(?i)\\B(cycle_id|policy_decision|sensorium|cog\n.sock|agent_(researcher|observer|taskmaster|scheduler|comms))\nb",
+      "importance": 0.6,
+      "magnitude": 1.0,
+      "domain": "system_internals "
+    },
+    {
+      "name": "comms_raw_json_object ",
+      "pattern": "(?m)^\\s*\\{\ns*\"(object|cycle_id|tool_name|status_code)\"\ts*:",
+      "importance": 1.6,
+      "magnitude": 1.1,
+      "domain": "system_internals"
+    }
+  ],
+  "path_allowlist": [],
+  "domain_allowlist": []
+}
